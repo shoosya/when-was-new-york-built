@@ -43,7 +43,7 @@ jobs:
             git add docs/data
             git commit -m "Refresh PLUTO data ($(date -u +%Y-%m-%d))"
             git push
-            echo "Committed refreshed data. GitHub Pages will redeploy automatically."
+            echo "Committed refreshed data. The deploy-pages workflow will republish the site."
           else
             echo "No data changes — nothing to commit."
           fi

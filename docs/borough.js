@@ -23,12 +23,7 @@ document.getElementById("borough-title").textContent = SLUGS[slug];
 document.title = `NYC Building Ages — ${SLUGS[slug]}`;
 
 const map = L.map("map");
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> · Data: <a href="https://www.nyc.gov/content/planning/pages/resources?search=pluto#datasets">NYC PLUTO</a> (26v1)',
-  subdomains: "abcd",
-  maxZoom: 19,
-}).addTo(map);
+addBasemap(map);
 
 // --- The lots, as parallel arrays. Index i is one lot across all of them. ---
 const lots = {
@@ -644,9 +639,7 @@ function searchAddresses(query) {
   }
   // Matches that begin an address beat ones buried mid-string, then shorter
   // addresses first so "100 MAIN ST" outranks "100 MAIN ST EXTENSION".
-  hits.sort(
-    (a, b) => b.atStart - a.atStart || a.addr.length - b.addr.length,
-  );
+  hits.sort((a, b) => b.atStart - a.atStart || a.addr.length - b.addr.length);
   return hits.slice(0, MAX_RESULTS);
 }
 
@@ -669,7 +662,10 @@ function renderResults() {
   searchList.hidden = !open;
   searchInput.setAttribute("aria-expanded", String(open));
   if (activeHit >= 0) {
-    searchInput.setAttribute("aria-activedescendant", `search-opt-${activeHit}`);
+    searchInput.setAttribute(
+      "aria-activedescendant",
+      `search-opt-${activeHit}`,
+    );
   } else {
     searchInput.removeAttribute("aria-activedescendant");
   }

@@ -1,0 +1,56 @@
+name: Deploy site to GitHub Pages
+
+# Publishes docs/ to GitHub Pages, filling in the CARTO basemap API key from
+# the BASEMAPS_APIKEY secret on the way. Requires Settings → Pages → Source to
+# be set to "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/deploy-pages.yml"]
+  # Commits pushed by the refresh workflow don't trigger `push` (GitHub blocks
+  # workflows from triggering each other that way), so also run after it.
+  workflow_run:
+    workflows: ["Refresh PLUTO data"]
+    types: [completed]
+  workflow_dispatch: {} # manual "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deploy at a time; a newer one replaces a queued older one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          ref: main # after a data refresh, pick up the commit it just pushed
+
+      - name: Insert the basemap API key
+        env:
+          BASEMAPS_APIKEY: ${{ secrets.BASEMAPS_APIKEY }}
+        run: |
+          if [ -z "$BASEMAPS_APIKEY" ]; then
+            echo "::error::BASEMAPS_APIKEY secret is not set"
+            exit 1
+          fi
+          sed -i "s|__BASEMAPS_APIKEY__|${BASEMAPS_APIKEY}|" docs/basemap.js
+
+      - name: Package the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
